@@ -3,7 +3,8 @@
 
 # IDE files
 .idea/
-.vscode/
+example/
+*.pem
 
 # Dependencies
 node_modules/
