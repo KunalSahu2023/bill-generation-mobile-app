@@ -5,6 +5,7 @@ import { DarkTheme, DefaultTheme, ErrorBoundaryProps, Stack, ThemeProvider, rout
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
 import AnimatedSplash from '@/components/AnimatedSplash';
 import LockScreen from '@/components/LockScreen';
 import Onboarding from '@/components/Onboarding';
@@ -97,6 +98,13 @@ export default function RootLayout() {
     },
   };
   const hydrated = useHydrated();
+    // Load the icon font before the app shows. If it fails, write it ti the diagnostic log
+    // instead of silently showing blank icons.
+    const [iconsLoaded, iconsError] = useFonts(Ionicons.font);
+    useEffect(() => {
+      if(iconsError) logger.error('icon_font_load_failed', iconsError);
+    }, [iconsError]);
+  const appReady = hydrated && (iconsLoaded || !!iconsError);
   const onboarded = useAppStore(s => s.onboarded);
   const unlocked = useSession(s => s.unlocked);
   const [splashDone, setSplashDone] = useState(false);
@@ -135,7 +143,7 @@ export default function RootLayout() {
         <Onboarding onDone={() => { if (router.canDismiss()) router.dismissAll(); router.replace('/'); }} />
       )}
       {!IS_DEMO && splashDone && hydrated && onboarded && !unlocked && <LockScreen />}
-      {!splashDone && <AnimatedSplash ready={hydrated} onDone={finishSplash} />}
+      {!splashDone && <AnimatedSplash ready={appReady} onDone={finishSplash} />}
     </View>
     </View>
     </ThemeProvider>
