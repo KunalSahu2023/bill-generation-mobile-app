@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, ScrollView, View, Pressable } from 'react-native';
+import {FlatList, View, Pressable} from 'react-native';
 import { Text, TextInput } from '@/components/Themed';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { balance, getStatus, paid, total } from '@/domain/bill';
 import { BillStatus, Direction } from '@/types';
 import { money } from '@/utils/format';
 import { useColors } from '@/theme';
+import ChipRow from "@/components/ChipRow";
 
 const FILTERS = ['all', 'sent', 'pending', 'partial', 'overdue', 'received', 'draft'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -77,11 +78,11 @@ export default function Bills() {
             <Text style={{ fontSize: 12, fontWeight: '600' }}>{sort === 'due' ? 'Due' : sort === 'newest' ? 'New' : '₹'}</Text>
           </Pressable>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ChipRow>
           {FILTERS.map(f => (
             <Chip key={f} label={f[0].toUpperCase() + f.slice(1)} active={filter === f} onPress={() => setFilter(f)} />
           ))}
-        </ScrollView>
+        </ChipRow>
       </View>
       <FlatList data={data} keyExtractor={b => b.id} renderItem={({ item }) => <BillCard bill={item} />}
         contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 32 }}

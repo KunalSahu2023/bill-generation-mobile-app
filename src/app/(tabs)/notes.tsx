@@ -11,6 +11,7 @@ import { shortDate } from '@/utils/format';
 import { confirm } from '@/utils/notify';
 import { useColors } from '@/theme';
 import { demoLocked } from '@/config/variant';
+import ChipRow from "@/components/ChipRow";
 
 type Tool = { label: string; text?: string; icon?: keyof typeof Ionicons.glyphMap; before: string; after?: string; line?: boolean };
 
@@ -108,7 +109,7 @@ export default function Notes() {
 
       {/* Pinned */}
       {pinned.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+        <ChipRow>
           {pinned.map(n => {
             const c = n.checklist ?? [];
             return (
@@ -123,14 +124,14 @@ export default function Notes() {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </ChipRow>
       )}
 
       {/* Other notes */}
       {others.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ChipRow>
           {others.map(n => <Chip key={n.id} label={n.title} active={note?.id === n.id} onPress={() => { setSelectedId(n.id); setMode('preview'); }} />)}
-        </ScrollView>
+        </ChipRow>
       )}
 
       {filtered.length === 0 && (
@@ -208,13 +209,13 @@ export default function Notes() {
             </View>
 
             {mode === 'edit' && linking && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              <ChipRow>
                 <Chip label="No bill" active={!note.billId} onPress={() => { updateNote(note.id, { billId: undefined }); setLinking(false); }} />
                 {bills.slice(0, 15).map(b => (
                   <Chip key={b.id} label={`${b.billNo} · ${b.contactName}`} active={note.billId === b.id}
                     onPress={() => { updateNote(note.id, { billId: b.id }); setLinking(false); }} />
                 ))}
-              </ScrollView>
+              </ChipRow>
             )}
 
             {mode === 'edit' && (
