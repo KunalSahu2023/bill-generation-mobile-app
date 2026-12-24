@@ -2,4 +2,4 @@
 export const DEVELOPER_NAME = 'Kunal Sahu';
 export const DEVELOPER_ROLE = 'Software Developer';
 export const DEVELOPER_CREDIT = `Created by ${DEVELOPER_NAME} · ${DEVELOPER_ROLE}`;
-export const SUPPORT_URL = 'mailto:kunalsahu3131@gmail.com'
+export const SUPPORT_URL = 'mailto:kunalsahu3131@gmail.com';

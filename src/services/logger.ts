@@ -106,9 +106,10 @@ export function appVersionText() {
   return `v${version} (build ${build}) · ${APP_VARIANT}`;
 }
 
-export function userVersionText(){
+/** Short version for the UI. Hides the build variant from production users (logs keep appVersionText). */
+export function userVersionText() {
   const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '?';
-  return APP_VARIANT === 'production' ? version :  `${version} . ${APP_VARIANT}`;
+  return APP_VARIANT === 'production' ? version : `${version} · ${APP_VARIANT}`;
 }
 
 function deviceText() {
