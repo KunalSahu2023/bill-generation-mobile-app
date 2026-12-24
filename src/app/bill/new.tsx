@@ -15,6 +15,7 @@ import { daysFromNow, daysUntil, money } from '@/utils/format';
 import { notify } from '@/utils/notify';
 import { useColors } from '@/theme';
 import { demoLocked } from '@/config/variant';
+import ChipRow from "@/components/ChipRow";
 
 type ItemDraft = { id: string; description: string; qty: string; rate: string };
 const GST_OPTIONS = [0, 5, 12, 18, 28];
@@ -136,9 +137,9 @@ export default function NewBill() {
           <Field label={dir === 'receivable' ? 'Customer' : 'Vendor / Payee'} placeholder={dir === 'receivable' ? 'e.g. Sharma Traders' : 'e.g. Office Rent'}
             value={customer} onChangeText={setCustomer} error={errors.customer} />
           {suggestions.length > 0 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
+            <ChipRow>
               {suggestions.map(c => <Chip key={c.id} label={c.name} onPress={() => setCustomer(c.name)} />)}
-            </ScrollView>
+            </ChipRow>
           )}
         </View>
 
