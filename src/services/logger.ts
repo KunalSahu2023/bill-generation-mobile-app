@@ -106,6 +106,11 @@ export function appVersionText() {
   return `v${version} (build ${build}) · ${APP_VARIANT}`;
 }
 
+export function userVersionText(){
+  const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '?';
+  return APP_VARIANT === 'production' ? version :  `${version} . ${APP_VARIANT}`;
+}
+
 function deviceText() {
   const c = Platform.constants as Record<string, unknown>;
   if (Platform.OS === 'android') return `Android ${c.Release ?? Platform.Version} · ${c.Manufacturer ?? ''} ${c.Model ?? ''}`.trim();

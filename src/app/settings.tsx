@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import {KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, View} from 'react-native';
 import { Text, TextInput } from '@/components/Themed';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,13 +13,13 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/useAppStore';
 import { useSession } from '@/store/useSession';
 import { exportBackup, parseBackup } from '@/services/backup';
-import { appVersionText, clearLogs, getLogs, logger, shareLogs } from '@/services/logger';
+import { clearLogs, getLogs, logger, shareLogs, userVersionText} from '@/services/logger';
 import { biometricInfo, biometricUnlock, changePassword, deleteAccount, getAccount, passwordProblem } from '@/services/auth';
 import { confirm, notify } from '@/utils/notify';
 import { useColors } from '@/theme';
 import { ThemeMode } from '@/types';
 import { IS_DEMO, demoLocked } from '@/config/variant';
-import { DEVELOPER_CREDIT, DEVELOPER_NAME, DEVELOPER_ROLE } from '@/config/brand';
+import {DEVELOPER_CREDIT, SUPPORT_URL} from '@/config/brand';
 
 const GST_OPTIONS = [0, 5, 12, 18, 28];
 const LOCK_OPTIONS = [{ s: 0, label: 'Immediately' }, { s: 60, label: '1 min' }, { s: 300, label: '5 min' }, { s: 900, label: '15 min' }];
@@ -249,7 +249,7 @@ export default function SettingsScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Ionicons name="information-circle-outline" size={20} color={colors.primaryDark} />
             <Text style={{ flex: 1, fontWeight: '600' }}>Version</Text>
-            <Text style={{ fontSize: 12, color: colors.textMuted }}>{appVersionText()}</Text>
+            <Text style={{ fontSize: 12, color: colors.textMuted }}>{userVersionText()}</Text>
           </View>
           <Pressable onPress={() => { logger.info('logs_shared_by_user'); shareLogs().catch(e => notify('Could not share logs', String(e))); }}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
@@ -269,13 +269,12 @@ export default function SettingsScreen() {
           <Text style={{ fontSize: 11, color: colors.textMuted }}>
             Logs contain app events and error messages only — never passwords, amounts, names or notes.
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Ionicons name="code-slash-outline" size={20} color={colors.primaryDark} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: '600' }}>Developer</Text>
-              <Text style={{ fontSize: 12, color: colors.textMuted }}>{DEVELOPER_NAME} · {DEVELOPER_ROLE}</Text>
-            </View>
-          </View>
+          <Pressable onPress={() => Linking.openURL(SUPPORT_URL).catch(() => notify('No email app', 'Write to kunalsahu3131@gmail.com'))}
+                     style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+            <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.primaryDark} />
+            <Text style={{ flex: 1, fontWeight: '600' }}>Contact support</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
         </Section>
 
         {IS_DEMO && (
@@ -309,7 +308,7 @@ export default function SettingsScreen() {
         </>)}
 
         <Text style={{ textAlign: 'center', fontSize: 11, color: colors.textMuted }}>
-          {Constants.expoConfig?.name ?? 'GramConnect Bills'} · {appVersionText()} · works offline
+          {Constants.expoConfig?.name ?? 'GramConnect Bills'} · works offline
         </Text>
         <Text style={{ textAlign: 'center', fontSize: 11, color: colors.textMuted, fontWeight: '600', marginTop: -10 }}>
           {DEVELOPER_CREDIT}
