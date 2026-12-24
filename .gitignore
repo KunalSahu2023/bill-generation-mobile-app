@@ -57,3 +57,4 @@ yarn-error.*
 
 # Other
 *.pem
+.claude/settings.local.json
