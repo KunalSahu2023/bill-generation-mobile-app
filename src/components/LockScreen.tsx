@@ -77,6 +77,8 @@ export default function LockScreen() {
   return (
     <KeyboardAvoidingView style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg, zIndex: 60 }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* Desktop web: keep the form phone-width in the middle; the background still fills the window */}
+      <View style={{ flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 18,
         paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', gap: 10 }}>
@@ -129,6 +131,7 @@ export default function LockScreen() {
         <Text style={{ textAlign: 'center', fontSize: 11, color: colors.textMuted }}>🔒 Data is stored only on this phone</Text>
         <Text style={{ textAlign: 'center', fontSize: 11, color: colors.textMuted, fontWeight: '600' }}>{DEVELOPER_CREDIT}</Text>
       </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
