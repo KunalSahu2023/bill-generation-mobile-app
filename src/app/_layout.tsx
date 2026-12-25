@@ -16,6 +16,7 @@ import { configureNotifications, onReminderTap, syncReminders } from '@/services
 import { installErrorLogging, logger, shareLogs } from '@/services/logger';
 import { IS_DEMO } from '@/config/variant';
 import { useColors, useIsDark } from '@/theme';
+import { useLayout } from '@/hooks/useLayout';
 
 const IS_WEB = Platform.OS === 'web';
 
@@ -109,6 +110,10 @@ export default function RootLayout() {
   const unlocked = useSession(s => s.unlocked);
   const [splashDone, setSplashDone] = useState(false);
   const finishSplash = useCallback(() => setSplashDone(true), []);
+
+  const { isDesktop, gutter } = useLayout();
+  // Phone-width column only for mid-size web windows; real desktops use the full window.
+  const framed = IS_WEB && !isDesktop;
   // while a layer (splash / onboarding / lock) is on top, hide the app from screen readers too
   const covered = !splashDone || !hydrated || !onboarded || !unlocked;
 
@@ -116,9 +121,10 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme}>
     {/* Desktop browsers: show the app in a centred phone-width column instead of stretching it */}
     <View style={IS_WEB ? { flex: 1, alignItems: 'center', backgroundColor: isDark ? '#050506' : '#E9EAEC' } : { flex: 1 }}>
-    <View style={[{ flex: 1, width: '100%', backgroundColor: colors.bg }, IS_WEB && {
+    <View style={[{ flex: 1, width: '100%', backgroundColor: colors.bg }, framed && {
       maxWidth: 480, borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border, overflow: 'hidden',
     }]}>
+
       <StatusBar style={!splashDone || isDark ? 'light' : 'dark'} />
       {hydrated && <ThemeSync />}
       {/* The app is always mounted underneath, so navigation and reminder taps work; layers cover it until allowed. */}
@@ -126,8 +132,9 @@ export default function RootLayout() {
       {!IS_DEMO && hydrated && onboarded && <AutoLock />}
       <View style={{ flex: 1 }} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={covered}>
-      <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: colors.card } }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: colors.card },
+      contentStyle: isDesktop ? { paddingHorizontal: gutter(820) }: undefined }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: undefined }} />
         <Stack.Screen name="bill/[id]" options={{ title: 'Bill' }} />
         <Stack.Screen name="bill/new" options={{ title: 'New Bill', presentation: 'modal' }} />
         <Stack.Screen name="bill/payment" options={{ title: 'Record Payment', presentation: 'modal' }} />
