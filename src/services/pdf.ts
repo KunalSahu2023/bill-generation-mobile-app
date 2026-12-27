@@ -36,29 +36,56 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
   const title = b.direction === 'receivable' ? 'TAX INVOICE' : 'BILL';
 
   return `<!doctype html>
-<html><head><meta charset="utf-8"><title>${esc(b.billNo)}</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(b.billNo)}</title>
 <style>
-  @page { margin: 28px; }
+  @page { size: A4; margin: 14mm; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #18181B; font-size: 12px; margin: 0; }
-  .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #00AB4E; padding-bottom: 14px; }
-  h1 { margin: 0; font-size: 22px; }
-  .muted { color: #71717A; }
-  .tag { display: inline-block; padding: 3px 10px; border-radius: 4px; font-weight: 700; font-size: 11px;
+  html { color-scheme: light; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #18252b; font-size: 12px; line-height: 1.5; margin: 0; background: #e9eef1; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 210mm; margin: 18px auto 0; padding: 0 4px; color: #40535b; }
+  .toolbar button { background: #087849; color: white; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  .sheet { width: 210mm; min-height: 297mm; margin: 16px auto 32px; padding: 14mm; background: white; border: 1px solid #d5dfe3; border-radius: 8px; box-shadow: 0 8px 28px #19313c20; overflow-wrap: anywhere; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 3px solid #087849; padding-bottom: 22px; }
+  .top > div { min-width: 0; }
+  h1 { margin: 0 0 5px; font-size: 26px; line-height: 1.2; letter-spacing: -.7px; color: #142a32; }
+  .muted { color: #536971; }
+  .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 10px; letter-spacing: .5px;
          background: ${status === 'received' || status === 'paid' ? '#EFFEF4; color:#106B36' : status === 'overdue' ? '#FEF2F2; color:#B91C1C' : '#FFF8EB; color:#92610E'}; }
-  .grid { display: flex; justify-content: space-between; margin: 18px 0; gap: 24px; }
-  .box h3 { margin: 0 0 4px; font-size: 11px; color: #71717A; letter-spacing: .5px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th { text-align: left; background: #F4F4F5; padding: 8px; font-size: 11px; }
-  td { padding: 8px; border-bottom: 1px solid #E4E4E7; vertical-align: top; }
+  .grid { display: flex; justify-content: space-between; margin: 24px 0; gap: 16px; }
+  .box { flex: 1; min-width: 0; background: #f4f8f7; border: 1px solid #dce8e3; border-radius: 8px; padding: 14px; }
+  .box h3 { margin: 0 0 6px; font-size: 10px; color: #42665a; letter-spacing: 1px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { text-align: left; background: #e9f2ee; color: #234d3c; padding: 10px 8px; font-size: 11px; }
+  td { padding: 11px 8px; border-bottom: 1px solid #dfe7e5; vertical-align: top; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
   .r { text-align: right; }
-  .totals { width: 260px; margin-left: auto; margin-top: 12px; }
-  .totals td { border: none; padding: 4px 8px; }
-  .grand td { font-size: 15px; font-weight: 700; border-top: 2px solid #18181B; padding-top: 8px; }
+  .totals { width: 290px; max-width: 100%; margin-left: auto; margin-top: 18px; break-inside: avoid; }
+  .totals td { border: none; padding: 5px 8px; }
+  .grand td { font-size: 16px; font-weight: 700; border-top: 2px solid #087849; padding-top: 9px; }
   .due td { font-weight: 700; color: ${balance(b) > 0 ? '#B91C1C' : '#106B36'}; }
-  .foot { margin-top: 28px; padding-top: 12px; border-top: 1px solid #E4E4E7; font-size: 11px; }
+  .foot { margin-top: 28px; padding-top: 14px; border-top: 1px solid #dfe7e5; font-size: 11px; color: #536971; }
+  @media screen and (max-width: 850px) {
+    .toolbar { margin: 12px 12px 0; }
+    .sheet { width: calc(100% - 24px); min-height: 0; margin: 12px auto 24px; padding: 18px; }
+  }
+  @media screen and (max-width: 480px) {
+    .top, .grid { flex-direction: column; }
+    .top > div:last-child, .box:last-child { text-align: left !important; }
+    .box { width: 100%; }
+    .sheet { padding: 12px; font-size: 11px; }
+    th, td { padding: 7px 3px; }
+  }
+  @media print {
+    body { background: white; }
+    .toolbar { display: none; }
+    .sheet { width: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+    th, .box, .tag { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
 </style></head>
 <body>
+  <div class="toolbar"><span>Invoice preview</span><button type="button" onclick="window.print()">Print / Save PDF</button></div>
+  <main class="sheet">
   ${IS_DEMO ? '<div style="position:fixed;top:40%;left:0;right:0;text-align:center;transform:rotate(-24deg);font-size:54px;font-weight:800;color:rgba(245,158,11,0.18);pointer-events:none">DEMO — NOT A VALID INVOICE</div>' : ''}
   <div class="top">
     <div>
@@ -111,6 +138,7 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
     ${s.upiId && balance(b) > 0 && b.direction === 'receivable' ? `<div style="margin-top:6px"><b>Pay by UPI:</b> ${esc(s.upiId)}</div>` : ''}
     <div class="muted" style="margin-top:10px">Thank you for your business. · Generated with GramConnect Bills</div>
   </div>
+  </main>
 </body></html>`;
 }
 
@@ -121,12 +149,13 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
 export async function shareBillPdf(b: Bill, s: Settings, contact?: Contact) {
   const html = billHtml(b, s, contact);
   if (Platform.OS === 'web') {
-    const w = window.open('', '_blank');
-    if (!w) throw new Error('Allow pop-ups for this site to print the bill.');
-    w.document.write(html);
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const w = window.open(url, '_blank');
+    if (!w) {
+      URL.revokeObjectURL(url);
+      throw new Error('Allow pop-ups for this site to preview the bill.');
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return;
   }
   const { uri } = await Print.printToFileAsync({ html });

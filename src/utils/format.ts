@@ -14,6 +14,13 @@ const parseLocal = (iso: string) => {
   return new Date(y, m - 1, d);
 };
 
+export const isValidDate = (iso: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const [year, month, day] = iso.split('-').map(Number);
+  const date = parseLocal(iso);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+};
+
 /** Date n days from today as 'YYYY-MM-DD' (local time) — used for default dates.
  *  Don't use toISOString() here: it is UTC, so in India it gives yesterday's date before 5:30 AM. */
 export const daysFromNow = (n: number) => {

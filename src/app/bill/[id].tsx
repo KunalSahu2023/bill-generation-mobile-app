@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocalSearchParams, Stack, router } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@/components/Themed';
 import { Ionicons } from '@expo/vector-icons';
 import AppButton from '@/components/AppButton';
@@ -264,7 +264,7 @@ export default function BillDetail() {
       <BottomBar>
         {sharing
           ? <View style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.primary} /></View>
-          : <AppButton title="Share PDF" variant="outline" onPress={onShare} />}
+          : <AppButton title={Platform.OS === 'web' ? 'Preview invoice' : 'Share PDF'} variant="outline" onPress={onShare} />}
         {status === 'draft' ? (
           <AppButton title="Mark as sent" onPress={() => { if (demoLocked('Sending bills')) return; markSent(bill.id); notify('Bill marked as sent ✅', 'Reminders are now active for this bill.'); }} />
         ) : balance(bill) > 0 ? (

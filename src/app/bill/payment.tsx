@@ -9,7 +9,7 @@ import Chip from '@/components/Chip';
 import Field from '@/components/Field';
 import { useAppStore } from '@/store/useAppStore';
 import { balance, total } from '@/domain/bill';
-import { daysFromNow, money } from '@/utils/format';
+import { daysFromNow, isValidDate, money } from '@/utils/format';
 import { notify } from '@/utils/notify';
 import { useColors } from '@/theme';
 import { demoLocked } from '@/config/variant';
@@ -35,9 +35,9 @@ export default function RecordPayment() {
   const save = () => {
     if (demoLocked('Recording payments')) return;
     const amt = Number(amount);
-    if (!amt || amt <= 0) return setError('Enter an amount greater than 0');
+    if (!Number.isFinite(amt) || amt <= 0) return setError('Enter a valid amount greater than 0');
     if (amt > due) return setError(`Amount is more than the balance (${money(due)})`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn)) return setError('Date must be YYYY-MM-DD');
+    if (!isValidDate(paidOn)) return setError('Enter a valid date as YYYY-MM-DD');
     addPayment(bill.id, { amount: amt, method, paidOn, reference: reference.trim() || undefined });
     const left = due - amt;
     router.back();
