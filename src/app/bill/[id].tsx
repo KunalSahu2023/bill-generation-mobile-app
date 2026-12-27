@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocalSearchParams, Stack, router } from 'expo-router';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@/components/Themed';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import AppButton from '@/components/AppButton';
 import BottomBar from '@/components/BottomBar';
 import Card from '@/components/Card';

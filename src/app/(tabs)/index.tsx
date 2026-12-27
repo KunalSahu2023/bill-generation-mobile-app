@@ -2,7 +2,7 @@ import { ScrollView, View, Pressable } from 'react-native';
 import { Text } from '@/components/Themed';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, Href } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Card from '@/components/Card';
 import { useAppStore } from '@/store/useAppStore';
 import { getSummary, upcoming, balance, monthlyTotals, getStatus } from '@/domain/bill';

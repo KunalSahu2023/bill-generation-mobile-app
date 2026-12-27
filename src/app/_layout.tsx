@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Appearance, AppState, Platform, Pressable, View } from 'react-native';
 import { Text } from '@/components/Themed';
 import { DarkTheme, DefaultTheme, ErrorBoundaryProps, Stack, ThemeProvider, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
