@@ -15,6 +15,8 @@ export interface Bill {
     payments: Payment[];
     isDraft?: boolean;
     recurring?: 'monthly' | null;
+    recurringSeriesId?: string;
+    recurringBaseNo?: string;
     note?: string;
     createdAt?: string;
 }

@@ -14,6 +14,8 @@ dist/
 build/
 web-build/
 dist-demo/
+dist-web-preview/
+dist-web-demo-preview/
 
 # Environment variables
 .env
@@ -58,3 +60,6 @@ yarn-error.*
 # Other
 *.pem
 .claude/settings.local.json
+
+# Local Netlify folder
+.netlify

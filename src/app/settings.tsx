@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, View} from 'react-native';
 import { Text, TextInput } from '@/components/Themed';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import AppButton from '@/components/AppButton';
 import Card from '@/components/Card';

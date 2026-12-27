@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import {FlatList, View, Pressable} from 'react-native';
 import { Text, TextInput } from '@/components/Themed';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import BillCard from '@/components/BillCard';
 import Chip from '@/components/Chip';
 import Segmented from '@/components/Segmented';

@@ -1,0 +1,78 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+
+# IDE files
+.idea/
+example/
+*.pem
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+web-build/
+dist-demo/
+dist-web-preview/
+dist-web-demo-preview/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Expo
+.expo/
+expo-env.d.ts
+
+# Native generated folders
+/ios/
+/android/
+
+# Kotlin
+.kotlin/
+
+# Native certificates and signing keys
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Metro
+.metro-health-check*
+
+# Debug logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+
+# TypeScript
+*.tsbuildinfo
+
+# Other
+*.pem
+.claude/settings.local.json
+
+# Local Netlify folder
+.netlify
+
+# Mobile build exclusions
+.git
+/desktop/
+/docs/
+/dist/
+/dist-web-preview/
+/dist-web-demo-preview/
+/.idea/
+/.vscode/
+/.claude/
+/coverage/
+

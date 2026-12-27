@@ -6,7 +6,8 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
@@ -15,12 +16,14 @@
       },
       "env": {
         "APP_VARIANT": "production"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
       "env": {
         "APP_VARIANT": "production"
-      }
+      },
+      "channel": "production"
     },
     "demo": {
       "distribution": "internal",
@@ -29,7 +32,8 @@
       },
       "env": {
         "APP_VARIANT": "demo"
-      }
+      },
+      "channel": "demo"
     }
   }
 }

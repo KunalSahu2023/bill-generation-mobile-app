@@ -1,4 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from './appStorage';
+import { nextRecurringBill } from '@/domain/recurrence';
 import { create } from 'zustand';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
 import { defaultReminderPrefs, defaultSettings } from '@/data/defaults';
@@ -104,18 +105,10 @@ const formatInvoiceNo = (s: Settings) =>
 
 const touch = (n: Note): Note => ({ ...n, updatedAt: daysFromNow(0) });
 
-/** 'YYYY-MM-DD' + n months (31 Jan + 1 month → 28/29 Feb, not 3 Mar) */
-const addMonths = (iso: string, n: number) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  const last = new Date(y, m - 1 + n + 1, 0).getDate();
-  const dt = new Date(y, m - 1 + n, Math.min(d, last));
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-};
-
 /** During web server rendering there is no `window`, so give persist a do-nothing storage. */
 const noopStorage: StateStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 // demo build: keep everything in memory only, so the preview never saves data
-const storage = () => (IS_DEMO || typeof window === 'undefined' ? noopStorage : AsyncStorage);
+const storage = () => (IS_DEMO || typeof window === 'undefined' ? noopStorage : appStorage);
 
 export const BACKUP_VERSION = 1;
 
@@ -162,6 +155,8 @@ export const useAppStore = create<AppState>()(
 
       // ---------- Payments & advances ----------
       addPayment: (billId, payment) => {
+        const current = get().bills.find(b => b.id === billId);
+        if (!current || !Number.isFinite(payment.amount) || payment.amount <= 0 || payment.amount > balance(current)) return;
         set(s => ({
           bills: s.bills.map(b => (b.id === billId ? { ...b, payments: [...b.payments, { ...payment, id: newId() }] } : b)),
         }));
@@ -169,12 +164,8 @@ export const useAppStore = create<AppState>()(
         // Monthly bill fully paid → create next month's copy (once)
         const bill = get().bills.find(b => b.id === billId);
         if (bill?.recurring === 'monthly' && balance(bill) <= 0) {
-          const nextDue = addMonths(bill.dueDate, 1);
-          const already = get().bills.some(b => b.recurring === 'monthly' && b.contactName === bill.contactName && b.dueDate === nextDue);
-          if (!already) {
-            const { id: _id, createdAt: _c, payments: _p, ...rest } = bill;
-            get().addBill({ ...rest, issueDate: addMonths(bill.issueDate, 1), dueDate: nextDue, payments: [], isDraft: false });
-          }
+          const next = nextRecurringBill(bill, get().bills);
+          if (next) get().addBill(next);
         }
       },
       deletePayment: (billId, paymentId) =>

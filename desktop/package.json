@@ -1,0 +1,36 @@
+{
+  "name": "gramconnect-bills-desktop",
+  "version": "1.1.0",
+  "private": true,
+  "description": "GramConnect Bills desktop application",
+  "author": "GramConnect",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.gramconnect.bills.desktop",
+    "productName": "GramConnect Bills",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist-web-preview",
+        "to": "web"
+      }
+    ],
+    "win": {
+      "target": "portable"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
