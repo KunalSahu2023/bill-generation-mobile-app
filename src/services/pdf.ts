@@ -1,10 +1,10 @@
-import { Platform } from 'react-native';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
+import { IS_DEMO } from '@/config/variant';
 import { balance, getStatus, paid, subTotal, tax, total } from '@/domain/bill';
 import { Bill, Contact, Settings } from '@/types';
 import { money } from '@/utils/format';
-import { IS_DEMO } from '@/config/variant';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 
 const esc = (s: string | number | undefined) =>
   String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -44,7 +44,7 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #18252b; font-size: 12px; line-height: 1.5; margin: 0; background: #e9eef1; }
   .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 210mm; margin: 18px auto 0; padding: 0 4px; color: #40535b; }
   .toolbar button { background: #087849; color: white; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
-  .sheet { width: 210mm; min-height: 297mm; margin: 16px auto 32px; padding: 14mm; background: white; border: 1px solid #d5dfe3; border-radius: 8px; box-shadow: 0 8px 28px #19313c20; overflow-wrap: anywhere; }
+  .sheet { width: 210mm; min-height: 297mm; margin: 16px auto 32px; padding: 14mm; background: white; border: 2px solid #087849; border-radius: 8px; box-shadow: 0 8px 28px #19313c20; overflow-wrap: anywhere; }
   .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 3px solid #087849; padding-bottom: 22px; }
   .top > div { min-width: 0; }
   h1 { margin: 0 0 5px; font-size: 26px; line-height: 1.2; letter-spacing: -.7px; color: #142a32; }
@@ -54,9 +54,9 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
   .grid { display: flex; justify-content: space-between; margin: 24px 0; gap: 16px; }
   .box { flex: 1; min-width: 0; background: #f4f8f7; border: 1px solid #dce8e3; border-radius: 8px; padding: 14px; }
   .box h3 { margin: 0 0 6px; font-size: 10px; color: #42665a; letter-spacing: 1px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  th { text-align: left; background: #e9f2ee; color: #234d3c; padding: 10px 8px; font-size: 11px; }
-  td { padding: 11px 8px; border-bottom: 1px solid #dfe7e5; vertical-align: top; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; border: 2px solid #087849; }
+  th { text-align: left; background: #e9f2ee; color: #234d3c; padding: 10px 8px; font-size: 11px; border: 1px solid #087849; }
+  td { padding: 11px 8px; border: 1px solid #087849; vertical-align: top; }
   tr { break-inside: avoid; }
   thead { display: table-header-group; }
   .r { text-align: right; }
@@ -65,6 +65,9 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
   .grand td { font-size: 16px; font-weight: 700; border-top: 2px solid #087849; padding-top: 9px; }
   .due td { font-weight: 700; color: ${balance(b) > 0 ? '#B91C1C' : '#106B36'}; }
   .foot { margin-top: 28px; padding-top: 14px; border-top: 1px solid #dfe7e5; font-size: 11px; color: #536971; }
+  .signature-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin: 48px 0 20px; break-inside: avoid; }
+  .signature-box { width: 42%; min-height: 92px; text-align: center; }
+  .signature-line { margin-top: 58px; border-top: 1px solid #536971; padding-top: 7px; font-weight: 700; }
   @media screen and (max-width: 850px) {
     .toolbar { margin: 12px 12px 0; }
     .sheet { width: calc(100% - 24px); min-height: 0; margin: 12px auto 24px; padding: 18px; }
@@ -75,6 +78,8 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
     .box { width: 100%; }
     .sheet { padding: 12px; font-size: 11px; }
     th, td { padding: 7px 3px; }
+    .signature-grid { gap: 16px; }
+    .signature-box { width: 46%; }
   }
   @media print {
     body { background: white; }
@@ -87,14 +92,14 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
   <div class="toolbar"><span>Invoice preview</span><button type="button" onclick="window.print()">Print / Save PDF</button></div>
   <main class="sheet">
   ${IS_DEMO ? '<div style="position:fixed;top:40%;left:0;right:0;text-align:center;transform:rotate(-24deg);font-size:54px;font-weight:800;color:rgba(245,158,11,0.18);pointer-events:none">DEMO — NOT A VALID INVOICE</div>' : ''}
-  <div class="top">
+  <div class="top" style="text-align:center">
     <div>
       <h1>${esc(s.businessName || 'My Business')}</h1>
       ${s.address ? `<div class="muted">${esc(s.address)}</div>` : ''}
       <div class="muted">${[s.phone, s.email].filter(Boolean).map(esc).join(' · ')}</div>
       ${s.gstin ? `<div class="muted">GSTIN: ${esc(s.gstin)}</div>` : ''}
     </div>
-    <div style="text-align:right">
+    <div style="text-align:center">
       <div style="font-size:16px;font-weight:700">${title}</div>
       <div>${esc(b.billNo)}</div>
       <div style="margin-top:6px"><span class="tag">${STATUS_LABEL[status]}</span></div>
@@ -132,6 +137,17 @@ export function billHtml(b: Bill, s: Settings, contact?: Contact) {
 
   ${payments ? `<h3 style="margin-top:22px;font-size:12px">Payments received</h3>
   <table><thead><tr><th>Date</th><th>Method</th><th class="r">Amount</th></tr></thead><tbody>${payments}</tbody></table>` : ''}
+
+  <div class="signature-grid">
+    <div class="signature-box">
+      <div class="signature-line">Customer / Receiver Signature</div>
+    </div>
+    <div class="signature-box">
+      <div>For ${esc(s.businessName || 'My Business')}</div>
+      ${s.ownerName ? `<div class="muted">${esc(s.ownerName)}</div>` : ''}
+      <div class="signature-line">Authorized Signatory</div>
+    </div>
+  </div>
 
   <div class="foot">
     ${b.note ? `<div><b>Note:</b> ${esc(b.note)}</div>` : ''}
