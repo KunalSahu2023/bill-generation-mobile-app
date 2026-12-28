@@ -1,25 +1,25 @@
-import { useEffect, useState } from 'react';
-import {KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, View} from 'react-native';
-import { Text, TextInput } from '@/components/Themed';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import Constants from 'expo-constants';
 import AppButton from '@/components/AppButton';
 import Card from '@/components/Card';
 import Chip from '@/components/Chip';
-import Segmented from '@/components/Segmented';
 import Field, { useInputStyle } from '@/components/Field';
-import { useShallow } from 'zustand/react/shallow';
+import Segmented from '@/components/Segmented';
+import { Text, TextInput } from '@/components/Themed';
+import { DEVELOPER_CREDIT, SUPPORT_URL } from '@/config/brand';
+import { IS_DEMO, demoLocked } from '@/config/variant';
+import { biometricInfo, biometricUnlock, changePassword, deleteAccount, getAccount, passwordProblem } from '@/services/auth';
+import { exportBackup, parseBackup } from '@/services/backup';
+import { clearLogs, getLogs, logger, shareLogs, userVersionText } from '@/services/logger';
 import { useAppStore } from '@/store/useAppStore';
 import { useSession } from '@/store/useSession';
-import { exportBackup, parseBackup } from '@/services/backup';
-import { clearLogs, getLogs, logger, shareLogs, userVersionText} from '@/services/logger';
-import { biometricInfo, biometricUnlock, changePassword, deleteAccount, getAccount, passwordProblem } from '@/services/auth';
-import { confirm, notify } from '@/utils/notify';
 import { useColors } from '@/theme';
 import { ThemeMode } from '@/types';
-import { IS_DEMO, demoLocked } from '@/config/variant';
-import {DEVELOPER_CREDIT, SUPPORT_URL} from '@/config/brand';
+import { confirm, notify } from '@/utils/notify';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import Constants from 'expo-constants';
+import { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
 const GST_OPTIONS = [0, 5, 12, 18, 28];
 const LOCK_OPTIONS = [{ s: 0, label: 'Immediately' }, { s: 60, label: '1 min' }, { s: 300, label: '5 min' }, { s: 900, label: '15 min' }];
@@ -91,8 +91,10 @@ export default function SettingsScreen() {
     const next = Number(form.nextInvoiceNo);
     if (!Number.isInteger(next) || next < 1) return notify('Next bill number must be a whole number');
     const { autoLockSeconds: _a, biometricEnabled: _b, themeMode: _t, ...profile } = form;
-    updateSettings({ ...profile, businessName: profile.businessName.trim(), gstin: profile.gstin.trim().toUpperCase(),
-      invoicePrefix: profile.invoicePrefix.trim().toUpperCase() || 'INV', nextInvoiceNo: next });
+    updateSettings({
+      ...profile, businessName: profile.businessName.trim(), gstin: profile.gstin.trim().toUpperCase(),
+      invoicePrefix: profile.invoicePrefix.trim().toUpperCase() || 'INV', nextInvoiceNo: next
+    });
     notify('Settings saved ✅');
   };
 
@@ -165,83 +167,83 @@ export default function SettingsScreen() {
         <AppButton title={dirty ? 'Save settings' : 'Saved'} onPress={save} />
 
         {!IS_DEMO && (<>
-        <Section title="Backup & data">
-          <Text style={{ fontSize: 13, color: colors.textMuted }}>
-            All data is stored only on this phone: {counts.bills} bills, {counts.contacts} contacts, {counts.notes} notes, {counts.advances} advances.
-            Export a backup regularly — uninstalling the app deletes the data.
-          </Text>
-          <Pressable onPress={doExport} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-            <Ionicons name="cloud-upload-outline" size={20} color={colors.primaryDark} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: '600' }}>Export backup</Text>
-              <Text style={{ fontSize: 11, color: colors.textMuted }}>
-                {Platform.OS === 'web' ? 'Downloads a .json file' : 'Share to WhatsApp / email / Drive'}
-              </Text>
-            </View>
-          </Pressable>
-          <Pressable onPress={() => setShowImport(s => !s)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-            <Ionicons name="cloud-download-outline" size={20} color={colors.primaryDark} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: '600' }}>Restore backup</Text>
-              <Text style={{ fontSize: 11, color: colors.textMuted }}>Paste the exported backup text</Text>
-            </View>
-          </Pressable>
-          {showImport && (
-            <View style={{ gap: 8 }}>
-              <TextInput value={importText} onChangeText={setImportText} multiline placeholder='{"app":"gramconnect-bills", …}'
-                placeholderTextColor={colors.textMuted}
-                style={[inputStyle, { height: 120, paddingTop: 10, textAlignVertical: 'top', fontSize: 12 }]} />
-              <AppButton title="Restore" onPress={doImport} />
-            </View>
-          )}
-        </Section>
+          <Section title="Backup & data">
+            <Text style={{ fontSize: 13, color: colors.textMuted }}>
+              All data is stored only on this phone: {counts.bills} bills, {counts.contacts} contacts, {counts.notes} notes, {counts.advances} advances.
+              Export a backup regularly — uninstalling the app deletes the data.
+            </Text>
+            <Pressable onPress={doExport} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+              <Ionicons name="cloud-upload-outline" size={20} color={colors.primaryDark} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: '600' }}>Export backup</Text>
+                <Text style={{ fontSize: 11, color: colors.textMuted }}>
+                  {Platform.OS === 'web' ? 'Downloads a .json file' : 'Share to WhatsApp / email / Drive'}
+                </Text>
+              </View>
+            </Pressable>
+            <Pressable onPress={() => setShowImport(s => !s)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+              <Ionicons name="cloud-download-outline" size={20} color={colors.primaryDark} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: '600' }}>Restore backup</Text>
+                <Text style={{ fontSize: 11, color: colors.textMuted }}>Paste the exported backup text</Text>
+              </View>
+            </Pressable>
+            {showImport && (
+              <View style={{ gap: 8 }}>
+                <TextInput value={importText} onChangeText={setImportText} multiline placeholder='{"app":"gramconnect-bills", …}'
+                  placeholderTextColor={colors.textMuted}
+                  style={[inputStyle, { height: 120, paddingTop: 10, textAlignVertical: 'top', fontSize: 12 }]} />
+                <AppButton title="Restore" onPress={doImport} />
+              </View>
+            )}
+          </Section>
 
         </>)}
 
         {!IS_DEMO && (<>
-        <Section title="Security">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Ionicons name="person-circle-outline" size={22} color={colors.primaryDark} />
-            <Text style={{ flex: 1, fontWeight: '600' }}>Signed in as {username || '—'}</Text>
-            <Pressable onPress={lock} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: colors.control }}>
-              <Text style={{ fontWeight: '700' }}>Lock now</Text>
-            </Pressable>
-          </View>
-
-          <Pressable onPress={() => { setShowPwForm(v => !v); setPwError(''); }}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-            <Ionicons name="key-outline" size={20} color={colors.primaryDark} />
-            <Text style={{ flex: 1, fontWeight: '600' }}>Change password</Text>
-            <Ionicons name={showPwForm ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
-          </Pressable>
-          {showPwForm && (
-            <View style={{ gap: 10 }}>
-              <Field label="Current password" value={pw.current} onChangeText={v => setPw(p => ({ ...p, current: v }))} secureTextEntry autoCapitalize="none" />
-              <Field label="New password" value={pw.next} onChangeText={v => setPw(p => ({ ...p, next: v }))} secureTextEntry autoCapitalize="none"
-                placeholder="6+ characters, letters + numbers" />
-              <Field label="Confirm new password" value={pw.confirm} onChangeText={v => setPw(p => ({ ...p, confirm: v }))} secureTextEntry autoCapitalize="none"
-                error={pwError} />
-              <AppButton title="Update password" onPress={savePassword} />
-            </View>
-          )}
-
-          {bio.available && (
+          <Section title="Security">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Ionicons name="finger-print" size={20} color={colors.primaryDark} />
-              <Text style={{ flex: 1, fontWeight: '600' }}>Unlock with {bio.label}</Text>
-              <Switch value={settings.biometricEnabled} onValueChange={toggleBiometric} trackColor={{ true: colors.primary, false: colors.border }} />
+              <Ionicons name="person-circle-outline" size={22} color={colors.primaryDark} />
+              <Text style={{ flex: 1, fontWeight: '600' }}>Signed in as {username || '—'}</Text>
+              <Pressable onPress={lock} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: colors.control }}>
+                <Text style={{ fontWeight: '700' }}>Lock now</Text>
+              </Pressable>
             </View>
-          )}
 
-          <View style={{ gap: 8 }}>
-            <Text style={{ fontSize: 13, fontWeight: '600' }}>Auto-lock when the app is in the background</Text>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {LOCK_OPTIONS.map(o => (
-                <Chip key={o.s} label={o.label} active={settings.autoLockSeconds === o.s} onPress={() => updateSettings({ autoLockSeconds: o.s })} />
-              ))}
+            <Pressable onPress={() => { setShowPwForm(v => !v); setPwError(''); }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+              <Ionicons name="key-outline" size={20} color={colors.primaryDark} />
+              <Text style={{ flex: 1, fontWeight: '600' }}>Change password</Text>
+              <Ionicons name={showPwForm ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
+            </Pressable>
+            {showPwForm && (
+              <View style={{ gap: 10 }}>
+                <Field label="Current password" value={pw.current} onChangeText={v => setPw(p => ({ ...p, current: v }))} secureTextEntry autoCapitalize="none" />
+                <Field label="New password" value={pw.next} onChangeText={v => setPw(p => ({ ...p, next: v }))} secureTextEntry autoCapitalize="none"
+                  placeholder="6+ characters, letters + numbers" />
+                <Field label="Confirm new password" value={pw.confirm} onChangeText={v => setPw(p => ({ ...p, confirm: v }))} secureTextEntry autoCapitalize="none"
+                  error={pwError} />
+                <AppButton title="Update password" onPress={savePassword} />
+              </View>
+            )}
+
+            {bio.available && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Ionicons name="finger-print" size={20} color={colors.primaryDark} />
+                <Text style={{ flex: 1, fontWeight: '600' }}>Unlock with {bio.label}</Text>
+                <Switch value={settings.biometricEnabled} onValueChange={toggleBiometric} trackColor={{ true: colors.primary, false: colors.border }} />
+              </View>
+            )}
+
+            <View style={{ gap: 8 }}>
+              <Text style={{ fontSize: 13, fontWeight: '600' }}>Auto-lock when the app is in the background</Text>
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                {LOCK_OPTIONS.map(o => (
+                  <Chip key={o.s} label={o.label} active={settings.autoLockSeconds === o.s} onPress={() => updateSettings({ autoLockSeconds: o.s })} />
+                ))}
+              </View>
             </View>
-          </View>
-        </Section>
+          </Section>
 
         </>)}
 
@@ -270,7 +272,7 @@ export default function SettingsScreen() {
             Logs contain app events and error messages only — never passwords, amounts, names or notes.
           </Text>
           <Pressable onPress={() => Linking.openURL(SUPPORT_URL).catch(() => notify('No email app', 'Write to kunalsahu3131@gmail.com'))}
-                     style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
             <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.primaryDark} />
             <Text style={{ flex: 1, fontWeight: '600' }}>Contact support</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -292,18 +294,18 @@ export default function SettingsScreen() {
         )}
 
         {!IS_DEMO && (<>
-        <Section title="Danger zone">
-          <Pressable onPress={() => confirm('Delete all business data?', 'Every bill, payment, contact, advance and note will be permanently deleted. Your business profile and login stay. Export a backup first if you need it.', () => { clearAllData(); setForm(useAppStore.getState().settings); }, 'Delete data')}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-            <Ionicons name="trash-outline" size={20} color={colors.danger} />
-            <Text style={{ flex: 1, fontWeight: '600', color: colors.danger }}>Delete all business data</Text>
-          </Pressable>
-          <Pressable onPress={() => confirm('Erase the app?', 'Your login, business profile and ALL data will be permanently deleted, and the app will start the setup again.', async () => { await deleteAccount(); eraseEverything(); }, 'Erase app')}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-            <Ionicons name="nuclear-outline" size={20} color={colors.danger} />
-            <Text style={{ flex: 1, fontWeight: '600', color: colors.danger }}>Erase app & sign out</Text>
-          </Pressable>
-        </Section>
+          <Section title="Danger zone">
+            <Pressable onPress={() => confirm('Delete all business data?', 'Every bill, payment, contact, advance and note will be permanently deleted. Your business profile and login stay. Export a backup first if you need it.', () => { clearAllData(); setForm(useAppStore.getState().settings); }, 'Delete data')}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+              <Ionicons name="trash-outline" size={20} color={colors.danger} />
+              <Text style={{ flex: 1, fontWeight: '600', color: colors.danger }}>Delete all business data</Text>
+            </Pressable>
+            <Pressable onPress={() => confirm('Erase the app?', 'Your login, business profile and ALL data will be permanently deleted, and the app will start the setup again.', async () => { await deleteAccount(); eraseEverything(); }, 'Erase app')}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
+              <Ionicons name="nuclear-outline" size={20} color={colors.danger} />
+              <Text style={{ flex: 1, fontWeight: '600', color: colors.danger }}>Erase app & sign out</Text>
+            </Pressable>
+          </Section>
 
         </>)}
 
