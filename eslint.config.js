@@ -7,4 +7,8 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // expo-sqlite resolves fine in Metro; eslint-plugin-import can't read its exports map
+    rules: { 'import/no-unresolved': ['error', { ignore: ['^expo-sqlite$'] }] },
+  },
 ]);

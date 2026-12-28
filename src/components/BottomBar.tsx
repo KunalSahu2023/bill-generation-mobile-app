@@ -11,9 +11,11 @@ import { useColors } from '../theme';
 export default function BottomBar({ style, ...rest }: ViewProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const bottomPadding = Platform.OS === 'web'
-    ? 72
-    : 12 + insets.bottom;
+  // Browser tab only: leave room for the hosting badge. Installed web app / desktop app: normal spacing.
+  const inBrowserTab = Platform.OS === 'web' && typeof window !== 'undefined'
+    && !window.matchMedia?.('(display-mode: standalone)').matches
+    && !navigator.userAgent.includes('Electron');
+  const bottomPadding = Platform.OS === 'web' ? (inBrowserTab ? 56 : 12) : 12 + insets.bottom;
 
   return (
     <View
