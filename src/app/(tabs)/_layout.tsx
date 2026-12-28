@@ -1,10 +1,10 @@
-import { Tabs, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { ColorValue, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useColors } from '@/theme';
 import { Text } from '@/components/Themed';
 import { useLayout } from '@/hooks/useLayout';
+import { useColors } from '@/theme';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Tabs, router } from 'expo-router';
+import { ColorValue, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
